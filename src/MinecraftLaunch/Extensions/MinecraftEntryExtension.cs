@@ -9,18 +9,23 @@ namespace MinecraftLaunch.Extensions;
 
 public static class MinecraftEntryExtension {
     public static JavaEntry GetAppropriateJava(this MinecraftEntry minecraft, IEnumerable<JavaEntry> javas) {
+        var javasList = javas.ToList();
+        if (javasList.Count == 0)
+            throw new InvalidDataException("No Java found");
+
         var targetJavaVersion = minecraft.GetAppropriateJavaVersion();
+        if (targetJavaVersion is 0 or -1)
+            return javasList[^1];
 
-        var isForgeOrNeoForge = false;
+        var requiresExactVersion = minecraft is ModifiedMinecraftEntry modified 
+                                   && modified.ModLoaders
+                                       .Any(static x => x.Type is ModLoaderType.Forge or ModLoaderType.NeoForge);
 
-        if (minecraft is ModifiedMinecraftEntry modifiedMinecraft)
-        {
-            isForgeOrNeoForge = modifiedMinecraft.ModLoaders.Any(static x => x.Type is ModLoaderType.Forge or ModLoaderType.NeoForge);
-        }
+        var result = requiresExactVersion
+            ? javasList.LastOrDefault(x => x.MajorVersion == targetJavaVersion)
+            : javasList.LastOrDefault(x => x.MajorVersion >= targetJavaVersion);
 
-        if (targetJavaVersion is 0 or -1) return javas.Last();
-        if (isForgeOrNeoForge) return javas.Last(x => x.MajorVersion == targetJavaVersion);
-        else return javas.Last(x => x.MajorVersion >= targetJavaVersion);
+        return result ?? javasList[^1];
     }
 
     public static int GetAppropriateJavaVersion(this MinecraftEntry minecraft) {
