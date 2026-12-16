@@ -16,10 +16,8 @@ public sealed class MinecraftProcess : IDisposable {
     public event EventHandler<LogReceivedEventArgs> OutputLogReceived;
 
     public MinecraftProcess(LaunchConfig launchConfig, MinecraftEntry minecraft, IEnumerable<string> launchArgs) {
-        
-        if (launchArgs is null)
-            throw new ArgumentNullException(nameof(launchArgs));
-        
+        ArgumentNullException.ThrowIfNull(launchArgs);
+
         var args = launchArgs.ToArray();
         ArgumentList = args;
          
