@@ -15,7 +15,7 @@ public sealed class MinecraftRunner {
         LaunchConfig = launchConfig;
     }
 
-    public MinecraftProcess Run(string id) {
+    public MinecraftProcess CreateProcess(string id) {
         MinecraftEntry minecraft = _minecraftParser.GetMinecraft(id);
         ArgumentsParser parser = new(minecraft, LaunchConfig);
         IEnumerable<string> arguments = parser.Parse();
@@ -26,9 +26,9 @@ public sealed class MinecraftRunner {
         return new MinecraftProcess(LaunchConfig, minecraft, arguments);
     }
 
-    public MinecraftProcess Run(MinecraftEntry minecraft) => Run(minecraft.Id);
+    public MinecraftProcess CreateProcess(MinecraftEntry minecraft) => CreateProcess(minecraft.Id);
 
-    public async Task<MinecraftProcess> RunAsync(string id, CancellationToken cancellationToken = default) {
+    public async Task<MinecraftProcess> CreateProcessAsync(string id, CancellationToken cancellationToken = default) {
         MinecraftEntry minecraft = _minecraftParser.GetMinecraft(id);
         ArgumentsParser parser = new(minecraft, LaunchConfig);
         IEnumerable<string> arguments = parser.Parse();
@@ -39,5 +39,5 @@ public sealed class MinecraftRunner {
         return new MinecraftProcess(LaunchConfig, minecraft, arguments);
     }
 
-    public Task<MinecraftProcess> RunAsync(MinecraftEntry minecraft, CancellationToken cancellationToken = default) => RunAsync(minecraft.Id, cancellationToken);
+    public Task<MinecraftProcess> CreateProcessAsync(MinecraftEntry minecraft, CancellationToken cancellationToken = default) => CreateProcessAsync(minecraft.Id, cancellationToken);
 }

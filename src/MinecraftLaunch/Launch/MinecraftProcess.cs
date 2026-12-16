@@ -16,14 +16,18 @@ public sealed class MinecraftProcess : IDisposable {
     public event EventHandler<LogReceivedEventArgs> OutputLogReceived;
 
     public MinecraftProcess(LaunchConfig launchConfig, MinecraftEntry minecraft, IEnumerable<string> launchArgs) {
-        ArgumentList = launchArgs;
-        if (!ArgumentList.Any())
-            return;
+        ArgumentNullException.ThrowIfNull(launchArgs);
+
+        var args = launchArgs.ToArray();
+        ArgumentList = args;
+         
+        if (args.Length == 0)
+            throw new ArgumentException("Launch arguments must contain at least one argument.", nameof(launchArgs));
 
         Process = new Process {
             StartInfo = new ProcessStartInfo(launchConfig.JavaPath.JavaPath) {
                 WorkingDirectory = minecraft.ToWorkingPath(launchConfig.IsEnableIndependency),
-                Arguments = string.Join(' ', launchArgs),
+                Arguments = string.Join(' ', args),
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
@@ -34,8 +38,6 @@ public sealed class MinecraftProcess : IDisposable {
         Process.Exited += OnMinecraftProcessExited;
         Process.ErrorDataReceived += OnOutputDataReceived;
         Process.OutputDataReceived += OnOutputDataReceived;
-
-        Start();
     }
 
     public void Start() {
