@@ -34,8 +34,6 @@ public sealed class MinecraftProcess : IDisposable {
         Process.Exited += OnMinecraftProcessExited;
         Process.ErrorDataReceived += OnOutputDataReceived;
         Process.OutputDataReceived += OnOutputDataReceived;
-
-        Start();
     }
 
     public void Start() {
